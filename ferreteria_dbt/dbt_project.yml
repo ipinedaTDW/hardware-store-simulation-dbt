@@ -1,0 +1,29 @@
+name: 'ferreteria_dbt'
+version: '1.0.0'
+config-version: 2
+
+profile: 'ferreteria_dbt'      # igual al nombre del perfil en profiles.yml
+
+model-paths: ['models']
+macro-paths: ['macros']
+test-paths: ['tests']
+seed-paths: ['seeds']
+clean-targets: ['target', 'dbt_packages']
+
+models:
+  ferreteria_dbt:
+    bronze:
+      +materialized: table
+      sv:
+        +schema: bronze_sv
+        +tags: ['bronze', 'sv']
+    silver:
+      +materialized: table
+      sv:
+        +schema: silver_sv
+        +tags: ['silver', 'sv']
+    gold:
+      +materialized: table
+      sv:
+        +schema: gold_sv
+        +tags: ['gold', 'sv']
