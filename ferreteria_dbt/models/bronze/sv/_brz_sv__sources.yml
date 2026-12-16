@@ -1,0 +1,21 @@
+version: 2
+
+sources:
+  - name: oltp_sv
+    description: Base transaccional de El Salvador (moneda USD). Solo lectura.
+    database: oltp_sv
+    schema: ventas
+    tables:
+      - name: configuracion_pais
+      - name: sucursales
+      - name: empleados
+      - name: clientes
+      - name: categorias
+      - name: marcas
+      - name: productos
+      - name: promociones
+      - name: ventas
+      - name: detalle_venta
+      - name: devoluciones
+      - name: metodos_pago
+      - name: pagos
