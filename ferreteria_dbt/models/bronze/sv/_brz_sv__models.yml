@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: brz_sv__configuracion_pais
+    description: "Parametros del pais. Copia fiel de oltp_sv.ventas.configuracion_pais."
+    columns:
+      - name: codigo_pais
+        data_tests:
+          - unique
+          - not_null
+
+  - name: brz_sv__sucursales
+    description: "Sucursales (tiendas) de la ferreteria en El Salvador. Copia fiel de oltp_sv.ventas.sucursales."
+
+  - name: brz_sv__empleados
+    description: "Empleados de la ferreteria y su sucursal. Copia fiel de oltp_sv.ventas.empleados."
+
+  - name: brz_sv__clientes
+    description: "Clientes registrados que realizan compras. Copia fiel de oltp_sv.ventas.clientes."
+
+  - name: brz_sv__categorias
+    description: "Categorias del catalogo de productos. Copia fiel de oltp_sv.ventas.categorias."
+
+  - name: brz_sv__marcas
+    description: "Marcas de los productos del catalogo. Copia fiel de oltp_sv.ventas.marcas."
+
+  - name: brz_sv__productos
+    description: "Catalogo de productos a la venta. Copia fiel de oltp_sv.ventas.productos."
+
+  - name: brz_sv__promociones
+    description: "Promociones y descuentos aplicables a las ventas. Copia fiel de oltp_sv.ventas.promociones."
+
+  - name: brz_sv__ventas
+    description: "Encabezado de las ventas realizadas en las sucursales. Copia fiel de oltp_sv.ventas.ventas."
+
+  - name: brz_sv__detalle_venta
+    description: "Lineas de detalle de cada venta, con los productos vendidos. Copia fiel de oltp_sv.ventas.detalle_venta."
+
+  - name: brz_sv__devoluciones
+    description: "Devoluciones de productos vendidos. Copia fiel de oltp_sv.ventas.devoluciones."
+
+  - name: brz_sv__metodos_pago
+    description: "Catalogo de metodos de pago aceptados. Copia fiel de oltp_sv.ventas.metodos_pago."
+
+  - name: brz_sv__pagos
+    description: "Pagos registrados contra las ventas. Copia fiel de oltp_sv.ventas.pagos."
