@@ -1,0 +1,307 @@
+version: 2
+
+models:
+  - name: slv_sv__configuracion_pais
+    description: "Parametros del pais limpios: codigos en mayuscula y textos sin espacios."
+    columns:
+      - name: codigo_pais
+        data_tests:
+          - unique
+          - not_null
+
+  - name: slv_sv__sucursales
+    description: "Sucursales limpias. Telefono vacio pasa a null; activa se renombra a es_activa."
+    columns:
+      - name: id_sucursal
+        data_tests:
+          - unique
+          - not_null
+      - name: codigo_sucursal
+        data_tests:
+          - unique
+          - not_null
+
+  - name: slv_sv__empleados
+    description: "Empleados limpios, con nombre completo e indicador de email."
+    columns:
+      - name: id_empleado
+        data_tests:
+          - unique
+          - not_null
+      - name: id_sucursal
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_sv__sucursales')
+                field: id_sucursal
+      - name: codigo_empleado
+        data_tests:
+          - unique
+          - not_null
+      - name: email
+        description: "En minuscula; vacio convertido a null."
+      - name: es_activo
+        description: "Renombrada desde activo."
+      - name: nombre_completo
+        description: "Nombres y apellidos unidos con un espacio."
+        data_tests:
+          - not_null
+      - name: tiene_email
+        description: "Verdadero si el email no es null."
+        data_tests:
+          - not_null
+
+  - name: slv_sv__clientes
+    description: >
+      Clientes limpios. Se deduplica por numero_documento conservando el menor id_cliente
+      (hay documentos repetidos en clientes EMPRESA). Se esperan unas 25 filas menos que en bronze.
+    columns:
+      - name: id_cliente
+        data_tests:
+          - unique
+          - not_null
+      - name: numero_documento
+        data_tests:
+          - unique
+          - not_null
+      - name: tipo_cliente
+        data_tests:
+          - not_null
+      - name: email
+        description: "En minuscula; vacio convertido a null."
+      - name: telefono
+        description: "Vacio convertido a null."
+      - name: es_activo
+        description: "Renombrada desde activo."
+      - name: nombre_cliente
+        description: "razon_social si el cliente es EMPRESA; nombres y apellidos en otro caso."
+        data_tests:
+          - not_null
+      - name: tiene_email
+        data_tests:
+          - not_null
+      - name: tiene_telefono
+        data_tests:
+          - not_null
+
+  - name: slv_sv__categorias
+    description: "Categorias limpias con su jerarquia (padre e hija) para reportes por familia de producto."
+    columns:
+      - name: id_categoria
+        data_tests:
+          - unique
+          - not_null
+      - name: id_categoria_padre
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('slv_sv__categorias')
+                field: id_categoria
+      - name: es_activa
+        description: "Renombrada desde activa."
+      - name: nivel
+        description: "1 si la categoria no tiene padre, 2 si lo tiene."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2]
+                quote: false
+      - name: categoria_nivel_1
+        description: "Nombre del padre, o el propio si no tiene padre."
+        data_tests:
+          - not_null
+      - name: categoria_nivel_2
+        description: "Nombre propio si tiene padre; null si no."
+
+  - name: slv_sv__marcas
+    description: "Marcas limpias. pais_origen vacio pasa a null."
+    columns:
+      - name: id_marca
+        data_tests:
+          - unique
+          - not_null
+      - name: nombre
+        data_tests:
+          - not_null
+
+  - name: slv_sv__productos
+    description: "Productos limpios, con marca desconocida como -1 e indicador de precio bajo costo."
+    columns:
+      - name: id_producto
+        data_tests:
+          - unique
+          - not_null
+      - name: sku
+        data_tests:
+          - unique
+          - not_null
+      - name: nombre
+        description: "Sin espacios; si llega todo en mayuscula se pasa a formato de titulo."
+      - name: descripcion
+        description: "Vacio convertido a null."
+      - name: id_categoria
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('slv_sv__categorias')
+                field: id_categoria
+      - name: id_marca
+        description: "Null reemplazado por -1 (marca desconocida)."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_sv__marcas')
+                field: id_marca
+              config:
+                where: "id_marca <> -1"
+      - name: es_activo
+        description: "Renombrada desde activo."
+      - name: es_precio_bajo_costo
+        description: "Verdadero si precio_lista es menor que costo_unitario. Solo marca; el precio no se corrige."
+        data_tests:
+          - not_null
+
+  - name: slv_sv__promociones
+    description: "Promociones limpias. tipo_descuento en mayuscula; activa se renombra a es_activa."
+    columns:
+      - name: id_promocion
+        data_tests:
+          - unique
+          - not_null
+      - name: tipo_descuento
+        data_tests:
+          - not_null
+      - name: es_activa
+        description: "Renombrada desde activa."
+
+  - name: slv_sv__ventas
+    description: "Encabezado de ventas limpio, con la fecha de venta como date para unir con la dimension de fechas."
+    columns:
+      - name: id_venta
+        data_tests:
+          - unique
+          - not_null
+      - name: numero_factura
+        data_tests:
+          - not_null
+      - name: id_sucursal
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_sv__sucursales')
+                field: id_sucursal
+      - name: id_cliente
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('slv_sv__clientes')
+                field: id_cliente
+      - name: id_empleado
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('slv_sv__empleados')
+                field: id_empleado
+      - name: estado
+        description: "En mayuscula; en origen llega mezclado (COMPLETADA, completada)."
+        data_tests:
+          - not_null
+      - name: moneda
+        data_tests:
+          - not_null
+      - name: fecha
+        description: "fecha_venta convertida a date. Llave hacia la dimension de fechas en gold."
+        data_tests:
+          - not_null
+
+  - name: slv_sv__detalle_venta
+    description: "Lineas de detalle de venta. Solo ids y numeros, sin limpieza."
+    columns:
+      - name: id_detalle
+        data_tests:
+          - unique
+          - not_null
+      - name: id_venta
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_sv__ventas')
+                field: id_venta
+      - name: id_producto
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_sv__productos')
+                field: id_producto
+      - name: id_promocion
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('slv_sv__promociones')
+                field: id_promocion
+
+  - name: slv_sv__devoluciones
+    description: "Devoluciones limpias. motivo en mayuscula."
+    columns:
+      - name: id_devolucion
+        data_tests:
+          - unique
+          - not_null
+      - name: id_venta
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_sv__ventas')
+                field: id_venta
+      - name: id_detalle
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('slv_sv__detalle_venta')
+                field: id_detalle
+      - name: motivo
+        data_tests:
+          - not_null
+
+  - name: slv_sv__metodos_pago
+    description: "Catalogo de metodos de pago limpio. codigo en mayuscula."
+    columns:
+      - name: id_metodo_pago
+        data_tests:
+          - unique
+          - not_null
+      - name: codigo
+        data_tests:
+          - unique
+          - not_null
+
+  - name: slv_sv__pagos
+    description: "Pagos limpios. referencia vacia pasa a null."
+    columns:
+      - name: id_pago
+        data_tests:
+          - unique
+          - not_null
+      - name: id_venta
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_sv__ventas')
+                field: id_venta
+      - name: id_metodo_pago
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_sv__metodos_pago')
+                field: id_metodo_pago
+      - name: referencia
+        description: "Vacia convertida a null."
