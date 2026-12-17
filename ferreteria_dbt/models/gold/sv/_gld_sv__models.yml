@@ -1,0 +1,89 @@
+version: 2
+
+models:
+  - name: gld_sv__dim_fecha
+    description: Calendario diario de 2025 y 2026.
+    columns:
+      - name: fecha_key
+        data_tests: [unique, not_null]
+
+  - name: gld_sv__dim_cliente
+    description: Un registro por cliente unico.
+    columns:
+      - name: cliente_key
+        data_tests: [unique, not_null]
+      - name: id_cliente
+        data_tests: [unique, not_null]
+      - name: tiene_email
+        data_tests: [not_null]
+      - name: tiene_telefono
+        data_tests: [not_null]
+
+  - name: gld_sv__dim_producto
+    description: Un registro por producto, con categoria y marca.
+    columns:
+      - name: producto_key
+        data_tests: [unique, not_null]
+      - name: id_producto
+        data_tests: [unique, not_null]
+
+  - name: gld_sv__dim_sucursal
+    description: Un registro por sucursal, con pais y moneda.
+    columns:
+      - name: sucursal_key
+        data_tests: [unique, not_null]
+      - name: id_sucursal
+        data_tests: [unique, not_null]
+
+  - name: gld_sv__dim_empleado
+    description: Un registro por empleado.
+    columns:
+      - name: empleado_key
+        data_tests: [unique, not_null]
+      - name: id_empleado
+        data_tests: [unique, not_null]
+
+  - name: gld_sv__fct_ventas
+    description: "Una fila por linea de venta completada. Montos en USD (moneda de El Salvador)."
+    columns:
+      - name: detalle_key
+        data_tests: [unique, not_null]
+      - name: fecha_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gld_sv__dim_fecha')
+                field: fecha_key
+      - name: cliente_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gld_sv__dim_cliente')
+                field: cliente_key
+      - name: producto_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gld_sv__dim_producto')
+                field: producto_key
+      - name: sucursal_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gld_sv__dim_sucursal')
+                field: sucursal_key
+      - name: empleado_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gld_sv__dim_empleado')
+                field: empleado_key
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "abs(total_linea - (monto_bruto - monto_descuento + monto_impuesto)) < 0.02"
