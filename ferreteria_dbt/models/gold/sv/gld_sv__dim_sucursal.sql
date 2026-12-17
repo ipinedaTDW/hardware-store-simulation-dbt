@@ -17,7 +17,8 @@ slv_configuracion_pais as (
 -- configuracion_pais tiene una sola fila: el cross join no multiplica filas.
 dim_sucursal as (
     select
-        {{ dbt_utils.generate_surrogate_key(['s.id_sucursal']) }} as sucursal_key,
+        -- Llave incremental: un entero consecutivo ordenado por el id natural.
+        row_number() over (order by s.id_sucursal) as sucursal_key,
         s.id_sucursal,
         s.codigo_sucursal,
         s.nombre,

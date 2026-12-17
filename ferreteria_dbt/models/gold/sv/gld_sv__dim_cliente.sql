@@ -12,7 +12,8 @@ with slv_clientes as (
 -- logical CTE
 dim_cliente as (
     select
-        {{ dbt_utils.generate_surrogate_key(['id_cliente']) }} as cliente_key,
+        -- Llave incremental: un entero consecutivo ordenado por el id natural.
+        row_number() over (order by id_cliente) as cliente_key,
         id_cliente,
         nombre_cliente,
         tipo_cliente,

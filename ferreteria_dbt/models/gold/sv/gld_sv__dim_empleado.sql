@@ -16,7 +16,8 @@ slv_sucursales as (
 -- logical CTE
 dim_empleado as (
     select
-        {{ dbt_utils.generate_surrogate_key(['e.id_empleado']) }} as empleado_key,
+        -- Llave incremental: un entero consecutivo ordenado por el id natural.
+        row_number() over (order by e.id_empleado) as empleado_key,
         e.id_empleado,
         e.codigo_empleado,
         e.nombre_completo,

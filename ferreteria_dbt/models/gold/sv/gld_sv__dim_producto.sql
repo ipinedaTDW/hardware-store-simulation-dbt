@@ -20,7 +20,8 @@ slv_marcas as (
 -- logical CTE
 dim_producto as (
     select
-        {{ dbt_utils.generate_surrogate_key(['p.id_producto']) }} as producto_key,
+        -- Llave incremental: un entero consecutivo ordenado por el id natural.
+        row_number() over (order by p.id_producto) as producto_key,
         p.id_producto,
         p.sku,
         p.nombre                          as producto,
